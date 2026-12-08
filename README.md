@@ -73,7 +73,7 @@ Le jeu (statique) va sur **Vercel** ; le serveur de jeu doit tourner sur un héb
 permanent (Railway, Render, Fly.io…), car une partie dure ~17 min et garde son état en mémoire.
 
 Variables : voir `.env.example`.
-- Vercel : `VITE_WS_URL=wss://<serveur>/ws`.
+- Vercel : `VITE_GAME_SERVER=wss://<serveur>/ws`.
 - Serveur : `RANKED_FILE` sur un volume persistant, `ALLOWED_ORIGINS=https://<jeu>.vercel.app`.
 
 ## Commandes

@@ -27,7 +27,7 @@ export class Net {
     return new Promise((resolve, reject) => {
       if (this.ws && this.ws.readyState === WebSocket.OPEN) return resolve();
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      const url = (import.meta.env.VITE_WS_URL as string | undefined) ?? `${proto}://${location.host}/ws`;
+      const url = (import.meta.env.VITE_GAME_SERVER as string | undefined) ?? `${proto}://${location.host}/ws`;
       const ws = new WebSocket(url);
       this.ws = ws;
       const timer = setTimeout(() => { ws.close(); reject(new Error('timeout')); }, 5000);
