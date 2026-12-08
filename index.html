@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark Civilization — Cinq âges, une lignée</title>
+  <meta name="description" content="Stratégie 1v1 : élevez votre lignée à travers cinq âges et dix peuples du folklore — gobelins, korrigans, nains, orcs, elfes, centaures, vampires, sorcières, dragons et yōkai." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2307060a'/><circle cx='12' cy='14' r='2.4' fill='%23ffc46b'/><circle cx='20' cy='14' r='2.4' fill='%23ffc46b'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ═══════════ Loader ═══════════ -->
+  <div id="loader">
+    <div class="loader-eyes"><i></i><i></i></div>
+    <p class="mono">Les ombres s’éveillent…</p>
+  </div>
+
+  <!-- ═══════════ Title ═══════════ -->
+  <section id="menu" class="screen">
+    <header class="topbar">
+      <span class="brand mono">DC<span class="dim">/</span>MMXXVI</span>
+      <nav class="topnav mono">
+        <button data-panel="ladder">Classement</button>
+        <button data-panel="codex">Bestiaire</button>
+        <button data-panel="howto">Règles</button>
+        <button class="sound-toggle" aria-label="Son"><span class="eq"><i></i><i></i><i></i></span><span class="sound-label">Son</span></button>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <p class="overline mono"><span class="line"></span>Stratégie de lignée · 1 contre 1</p>
+      <h1 class="title">
+        <span class="word"><span>Dark</span></span>
+        <span class="word italic"><span>Civilization</span></span>
+      </h1>
+      <p class="lede">Cinq âges. Dix peuples oubliés. À chaque âge, choisis ton sang — et mène ton héritier des terriers jusqu’aux dragons, avant que l’autre ne le fasse.</p>
+
+      <ol class="menu-list">
+        <li><button data-panel="solo"><span class="num mono">01</span><span class="lbl">Affronter l’Ombre</span><span class="sub mono">contre l’IA</span></button></li>
+        <li><button data-panel="multi"><span class="num mono">02</span><span class="lbl">Duel de lignées</span><span class="sub mono">classé · rapide · privé</span></button></li>
+        <li><button data-panel="ladder"><span class="num mono">03</span><span class="lbl">Classement</span><span class="sub mono" data-bind="menuSeason">saison en cours</span></button></li>
+        <li><button data-panel="codex"><span class="num mono">04</span><span class="lbl">Bestiaire</span><span class="sub mono">30 créatures · 10 peuples</span></button></li>
+      </ol>
+    </div>
+
+    <aside class="ages-rail" aria-label="Les cinq âges">
+      <div class="rail-item"><span class="mono">I</span><span>Gobelins · Korrigans</span></div>
+      <div class="rail-item"><span class="mono">II</span><span>Nains · Orcs</span></div>
+      <div class="rail-item"><span class="mono">III</span><span>Elfes · Arcadie</span></div>
+      <div class="rail-item"><span class="mono">IV</span><span>Vampires · Sabbat</span></div>
+      <div class="rail-item"><span class="mono">V</span><span>Dragons · Yōkai</span></div>
+    </aside>
+
+    <footer class="bottombar mono">
+      <span>Bataille en direct — deux ombres s’affrontent en arrière-plan</span>
+      <span class="scroll-hint">Fais défiler ↔ pour observer</span>
+    </footer>
+  </section>
+
+  <!-- ═══════════ Panels ═══════════ -->
+  <div id="panel-backdrop"></div>
+
+  <section class="panel" id="panel-solo" aria-label="Partie solo">
+    <button class="panel-close mono">Fermer ✕</button>
+    <p class="overline mono"><span class="line"></span>01 — Contre l’IA</p>
+    <h2>Choisis ton <em>adversaire</em></h2>
+    <div class="diff-list">
+      <button class="diff" data-diff="facile">
+        <span class="diff-name">Facile</span>
+        <span class="diff-desc">Une ombre hésitante. Pour apprendre les âges.</span>
+        <span class="diff-pips"><i class="on"></i><i></i><i></i></span>
+      </button>
+      <button class="diff" data-diff="normal">
+        <span class="diff-name">Normal</span>
+        <span class="diff-desc">Un chef de clan rusé, qui sait quand frapper.</span>
+        <span class="diff-pips"><i class="on"></i><i class="on"></i><i></i></span>
+      </button>
+      <button class="diff" data-diff="cauchemar">
+        <span class="diff-name">Cauchemar</span>
+        <span class="diff-desc">Plus riche, plus rapide, sans pitié.</span>
+        <span class="diff-pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-multi" aria-label="Multijoueur">
+    <button class="panel-close mono">Fermer ✕</button>
+    <p class="overline mono"><span class="line"></span>02 — En ligne</p>
+    <h2>Duel de <em>lignées</em></h2>
+    <div class="mp-id">
+      <label class="mono" for="mp-name">Ton nom de lignée</label>
+      <input id="mp-name" maxlength="16" placeholder="Anonyme" autocomplete="off" spellcheck="false" />
+      <div class="mp-rank" data-bind="mpRank"></div>
+    </div>
+    <div class="mp-block">
+      <button class="cta ranked" id="mp-ranked"><span>Partie classée</span><span class="mono arrow">⚔</span></button>
+      <p class="mp-hint mono">Adversaire de ton niveau · Elo · saison de deux mois</p>
+      <button class="cta ghost" id="mp-quick"><span>Partie rapide</span><span class="mono arrow">→</span></button>
+      <button class="cta ghost" id="mp-create"><span>Créer un salon privé</span><span class="mono arrow">+</span></button>
+      <div class="mp-join">
+        <input id="mp-code" class="mono" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false" />
+        <button class="cta ghost" id="mp-join"><span>Rejoindre</span><span class="mono arrow">→</span></button>
+      </div>
+      <div class="mp-status mono" id="mp-status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel wide" id="panel-ladder" aria-label="Classement">
+    <button class="panel-close mono">Fermer ✕</button>
+    <p class="overline mono"><span class="line"></span>03 — Classement</p>
+    <h2 data-bind="ladderSeason">La <em>saison</em></h2>
+    <p class="ladder-sub mono" data-bind="ladderSub"></p>
+    <div class="tiers mono" data-bind="tiers"></div>
+    <div class="ladder-me" data-bind="ladderMe"></div>
+    <ol class="ladder" data-bind="ladder"></ol>
+  </section>
+
+  <section class="panel wide" id="panel-codex" aria-label="Bestiaire">
+    <button class="panel-close mono">Fermer ✕</button>
+    <p class="overline mono"><span class="line"></span>04 — Bestiaire</p>
+    <h2>Ce qui <em>marche</em> dans la nuit</h2>
+    <div class="codex-tabs mono" role="tablist"></div>
+    <div class="codex-age"></div>
+    <div class="codex-grid"></div>
+  </section>
+
+  <section class="panel" id="panel-howto" aria-label="Règles">
+    <button class="panel-close mono">Fermer ✕</button>
+    <p class="overline mono"><span class="line"></span>Règles</p>
+    <h2>Comment <em>régner</em></h2>
+    <ol class="rules">
+      <li><b>Recrute</b> des créatures : elles marchent seules vers la base ennemie et combattent tout ce qu’elles croisent.</li>
+      <li><b>Chaque mort ennemie</b> rapporte de l’or et de l’expérience. L’or achète, l’expérience fait évoluer.</li>
+      <li><b>Évolue</b> pour passer à l’âge suivant — et <b>choisis ton peuple</b> : chaque âge propose deux lignées aux forces différentes.</li>
+      <li><b>Ton héritier</b> se bat à tes côtés. Clic droit sur le champ de bataille pour le diriger ; il a deux sorts et renaît s’il tombe.</li>
+      <li><b>Postures</b> : Charger, Tenir la ligne ou Se replier sous tes tourelles.</li>
+      <li><b>Sanctuaires</b> : tiens-les avec tes créatures pour gagner de l’or, de l’expérience et de la vision. Après 20 minutes, le Crépuscule tombe : chaque sanctuaire draine la citadelle ennemie.</li>
+      <li><b>Brouillard</b> : tu ne vois que ce que tes créatures, ton héritier et tes sanctuaires voient.</li>
+      <li><b>Tourelles</b> : construis-les sur les corniches de ta base. Achète jusqu’à trois emplacements.</li>
+      <li><b>Rituel de lignée</b> : transforme ton or en puissance. Chaque niveau rend tes futures créatures plus robustes et plus mortelles.</li>
+      <li><b>Pouvoir d’âge</b> : un cataclysme qui s’abat sur l’ennemi. Long à recharger — choisis bien ton moment.</li>
+      <li>Détruis la base adverse. Ne laisse pas la tienne tomber.</li>
+    </ol>
+    <div class="keys mono">
+      <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> recruter</div>
+      <div><kbd>T</kbd> tourelle</div>
+      <div><kbd>E</kbd> évoluer</div>
+      <div><kbd>C</kbd><kbd>V</kbd><kbd>B</kbd> postures</div>
+      <div><kbd>F</kbd><kbd>G</kbd> sorts du héros</div>
+      <div><kbd>H</kbd> héros suit l’armée</div>
+      <div>Clic droit · diriger le héros</div>
+      <div><kbd>R</kbd> rituel de lignée</div>
+      <div><kbd>Espace</kbd> pouvoir</div>
+      <div><kbd>A</kbd><kbd>D</kbd> / molette caméra</div>
+      <div><kbd>Échap</kbd> pause</div>
+    </div>
+  </section>
+
+  <!-- ═══════════ HUD ═══════════ -->
+  <section id="hud" class="screen" hidden>
+    <div class="hud-top">
+      <div class="plaque me">
+        <div class="plaque-head">
+          <span class="who mono">Toi</span>
+          <span class="age-name" data-bind="meAge">Âge des Terriers</span>
+        </div>
+        <div class="hpbar"><i data-bind="meHp"></i><b class="mono" data-bind="meHpText"></b></div>
+      </div>
+      <div class="clock mono"><span data-bind="clock">00:00</span><span class="dusk" data-bind="dusk"></span></div>
+      <div class="plaque foe">
+        <div class="plaque-head">
+          <span class="age-name" data-bind="foeAge">Âge des Terriers</span>
+          <span class="who mono" data-bind="foeName">Ombre</span>
+        </div>
+        <div class="hpbar"><i data-bind="foeHp"></i><b class="mono" data-bind="foeHpText"></b></div>
+      </div>
+    </div>
+
+    <div class="hud-side">
+      <div class="gold"><span class="coin"></span><span class="mono" data-bind="gold">0</span></div>
+      <div class="xp">
+        <div class="xp-label mono"><span>XP</span><span data-bind="xpText">0 / 900</span></div>
+        <div class="xp-bar"><i data-bind="xpBar"></i></div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="icon-btn mono" id="btn-pause" aria-label="Pause">II</button>
+      <button class="icon-btn sound-toggle" aria-label="Son"><span class="eq"><i></i><i></i><i></i></span></button>
+    </div>
+
+    <div class="minimap" aria-hidden="true"><canvas id="minimap"></canvas></div>
+
+    <div class="tactics">
+      <div class="hero-card" data-tip="hero">
+        <canvas></canvas>
+        <div class="hero-info">
+          <span class="hero-name">L’Héritier</span>
+          <div class="hero-hp"><i data-bind="heroHp"></i></div>
+          <span class="hero-state mono" data-bind="heroState">—</span>
+        </div>
+      </div>
+      <div class="spells">
+        <button class="spell" id="spell-0" data-tip="spell0"><svg viewBox="0 0 40 40" class="ring"><circle cx="20" cy="20" r="18"/><circle class="prog" cx="20" cy="20" r="18"/></svg><span class="glyph">❂</span><kbd class="mono">F</kbd></button>
+        <button class="spell" id="spell-1" data-tip="spell1"><svg viewBox="0 0 40 40" class="ring"><circle cx="20" cy="20" r="18"/><circle class="prog" cx="20" cy="20" r="18"/></svg><span class="glyph">⚡</span><kbd class="mono">G</kbd></button>
+      </div>
+      <div class="stances" role="radiogroup" aria-label="Posture">
+        <button data-stance="0" data-tip="stance0"><span>Charger</span><kbd class="mono">C</kbd></button>
+        <button data-stance="1" data-tip="stance1"><span>Tenir</span><kbd class="mono">V</kbd></button>
+        <button data-stance="2" data-tip="stance2"><span>Repli</span><kbd class="mono">B</kbd></button>
+      </div>
+    </div>
+
+    <div class="dock">
+      <div class="queue"><div class="queue-bar"><i data-bind="queueBar"></i></div><div class="queue-dots" data-bind="queueDots"></div></div>
+      <div class="dock-row">
+        <div class="units" id="unit-cards"></div>
+        <div class="sep"></div>
+        <div class="tools">
+          <div class="tool turret-tool">
+            <button class="tool-btn" id="btn-turret" data-tip="turret"><canvas width="96" height="96"></canvas><span class="tool-cost mono" data-bind="turretCost"></span><kbd class="mono">T</kbd></button>
+            <div class="slots" id="slot-pips"></div>
+          </div>
+          <button class="tool-btn" id="btn-special" data-tip="special"><svg viewBox="0 0 40 40" class="ring"><circle cx="20" cy="20" r="18"/><circle class="prog" cx="20" cy="20" r="18"/></svg><span class="glyph">✷</span><span class="tool-cost mono" data-bind="specialText">Prêt</span><kbd class="mono">␣</kbd></button>
+          <button class="tool-btn" id="btn-ritual" data-tip="ritual"><svg viewBox="0 0 40 40" class="rune"><path d="M20 4 L32 16 L20 28 L8 16 Z M20 28 L10 38 M20 28 L30 38"/></svg><span class="lvl mono" data-bind="ritualLvl">Niv. 0</span><span class="tool-cost mono" data-bind="ritualCost">400</span><kbd class="mono">R</kbd></button>
+          <button class="tool-btn evolve" id="btn-evolve" data-tip="evolve"><svg viewBox="0 0 40 40" class="ring"><circle cx="20" cy="20" r="18"/><circle class="prog" cx="20" cy="20" r="18"/></svg><span class="glyph mono" data-bind="nextNumeral">II</span><span class="tool-cost mono" data-bind="evolveText"></span><kbd class="mono">E</kbd></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tooltip" role="tooltip"></div>
+  </section>
+
+  <!-- ═══════════ Age card / overlays ═══════════ -->
+  <div id="agecard" aria-live="polite">
+    <span class="mono ac-num"></span>
+    <h3 class="ac-name"></h3>
+    <p class="ac-people mono"></p>
+    <p class="ac-tag"></p>
+  </div>
+
+  <div id="lineage" hidden>
+    <div class="lineage-inner">
+      <p class="overline mono"><span class="line"></span><span data-bind="lineageOver">Âge I</span></p>
+      <h2 data-bind="lineageTitle">Choisis ton <em>sang</em></h2>
+      <div class="lineage-cards"></div>
+      <div class="lineage-timer"><i data-bind="lineageTimer"></i></div>
+      <p class="lineage-hint mono" data-bind="lineageHint">1 · 2 pour choisir</p>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay" hidden>
+    <div class="overlay-inner">
+      <p class="overline mono"><span class="line"></span>Pause</p>
+      <h2>Le temps <em>retient</em> son souffle</h2>
+      <div class="ov-actions">
+        <button class="cta" id="btn-resume"><span>Reprendre</span><span class="mono arrow">→</span></button>
+        <button class="cta ghost" id="btn-quit"><span>Abandonner</span><span class="mono arrow">✕</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="end" class="overlay" hidden>
+    <div class="overlay-inner">
+      <p class="overline mono"><span class="line"></span><span data-bind="endOver">Fin de partie</span></p>
+      <h2 class="end-title" data-bind="endTitle">Victoire</h2>
+      <p class="end-sub" data-bind="endSub"></p>
+      <div class="elo" data-bind="endElo" hidden></div>
+      <dl class="stats mono" data-bind="endStats"></dl>
+      <div class="ov-actions">
+        <button class="cta" id="btn-again"><span data-bind="againLabel">Rejouer</span><span class="mono arrow">↻</span></button>
+        <button class="cta ghost" id="btn-menu"><span>Menu</span><span class="mono arrow">←</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="mono" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
