@@ -228,7 +228,7 @@ export const AGES: AgeDef[] = [
       far: '#1b3530', mid: '#11221f', near: '#0a1513', ground: '#060c0b',
       fog: 'rgba(120,170,130,0.10)', rim: '#9fd38a', accent: '#c8f27a',
     },
-    special: { name: 'Éboulement', desc: 'La montagne déverse ses pierres sur l’ennemi.', dmg: 70, count: 22, radius: 60, proj: 'rock' },
+    special: { name: 'Éboulement', desc: 'La montagne déverse ses pierres sur l’ennemi.', dmg: 45, count: 16, radius: 50, proj: 'rock' },
     turret: { name: 'Fronde-totem', cost: 140, dmg: 14, rate: 1.1, range: 330, projectile: 'stone' },
   },
   {

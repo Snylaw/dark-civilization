@@ -137,7 +137,7 @@ export const rosterOf = (p: PlayerState) => unitsOfAge(p.age, peopleNow(p));
 function newPlayer(incomeMul = 1): PlayerState {
   return {
     gold: START_GOLD, xp: 0, age: 0, line: [-1, -1, -1, -1, -1], hp: AGES[0].baseHp, maxHp: AGES[0].baseHp,
-    queue: [], trainT: 0, slots: 1, turrets: [null, null, null], specialCd: 12,
+    queue: [], trainT: 0, slots: 1, turrets: [null, null, null], specialCd: 20,
     incomeMul, kills: 0, spent: 0, ritual: 0,
     stance: 0, holdX: 0, heroCd: 3, heroTarget: -1, spellCd: [8, 8], shrineT: 0,
   };
@@ -208,6 +208,25 @@ export function visionOf(s: GameState, o: Owner): [number, number][] {
   return out;
 }
 export const inVision = (iv: [number, number][], x: number, pad = 0) => iv.some(([a, b]) => x >= a - pad && x <= b + pad);
+
+/** Random point of the battlefield ahead of o's base that o can see, padded so a stray drop's splash stays in sight. */
+function randomVisibleX(s: GameState, iv: [number, number][], o: Owner, pad: number): number {
+  const near = BASE_FRONT[o] + dirOf(o) * 200, far = BASE_FRONT[o] + dirOf(o) * (WORLD_W - 500);
+  const lo = Math.min(near, far), hi = Math.max(near, far);
+  const parts: [number, number][] = [];
+  let total = 0;
+  for (const [a, b] of iv) {
+    const l = Math.max(a + pad, lo), r = Math.min(b - pad, hi);
+    if (r > l) { parts.push([l, r]); total += r - l; }
+  }
+  if (!total) return near;
+  let k = rand(s) * total;
+  for (const [l, r] of parts) {
+    if (k <= r - l) return l + k;
+    k -= r - l;
+  }
+  return parts[parts.length - 1][1];
+}
 
 // ─── Commands ───────────────────────────────────────────────
 
@@ -809,10 +828,12 @@ export function step(s: GameState) {
     sp.left--;
     sp.dropped++;
     const def = AGES[sp.age].special;
-    const foes = units.filter((u) => u.owner !== sp.owner && u.hp > 0);
+    // only what the caster can see is aimed at; hidden units are hit only by splash around a visible one
+    const vis = visionOf(s, sp.owner);
+    const foes = units.filter((u) => u.owner !== sp.owner && u.hp > 0 && inVision(vis, u.x));
     let x: number;
     if (foes.length && rand(s) < 0.75) x = foes[Math.floor(rand(s) * foes.length)].x + (rand(s) - 0.5) * 70;
-    else x = BASE_FRONT[sp.owner] + dirOf(sp.owner) * (200 + rand(s) * (WORLD_W - 700));
+    else x = randomVisibleX(s, vis, sp.owner, def.radius);
     s.projs.push({
       id: s.nextId++, owner: sp.owner, kind: def.proj,
       x0: x - dirOf(sp.owner) * (140 + rand(s) * 80), y0: 720, tx: x, ty: 0,
